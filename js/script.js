@@ -33,8 +33,15 @@ const shortId = (tokenId) => tokenId % 1000000;
 const makeTokenId = (projId, n) => projId * 1000000 + n;
 const shortAddr = (address) => `${address.slice(0, 6)}...${address.slice(-4)}`;
 
-const HTML_ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => HTML_ESC[c]);
+const HTML_ESC = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+const escapeHTML = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (c) => HTML_ESC[c]);
 
 const safeUrl = (value) => {
   if (typeof value !== "string" || !value.trim()) return "";
@@ -61,30 +68,42 @@ const GATEWAY_HOST =
 const GATEWAY_ORIGIN = `https://${GATEWAY_HOST}`;
 const IPFS_GATEWAY = `${GATEWAY_ORIGIN}/ipfs/`;
 const ARWEAVE_GATEWAY = "https://arweave.net/";
-const GATEWAY_URL_PATTERN = /https?:\/\/[^/\s"'`()<>]+\/ipfs(?=[/?#$"'`\s]|$)/gi;
+const GATEWAY_URL_PATTERN =
+  /https?:\/\/[^/\s"'`()<>]+\/ipfs(?=[/?#$"'`\s]|$)/gi;
 const loopTypes = ["all", "fav", "curated", "selected", "oob"];
 
 const canonicalizeGateways = (content) =>
   content.replace(GATEWAY_URL_PATTERN, `${GATEWAY_ORIGIN}/ipfs`);
 
-const mapValues = (obj, fn) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]));
+const mapValues = (obj, fn) =>
+  Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]));
 
 const dom = {
   root: document.documentElement,
   themeBtns: document.querySelectorAll(".theme-button"),
   ...mapValues(
     {
-      instruction: ".instruction", infobar: ".infobar", favMenu: ".fav-menu",
-      spinner: ".spinner", panel: ".panel", listPanel: ".list-panel",
-      favPanel: ".fav-panel", overlay: ".overlay", tooltip: ".tooltip",
+      instruction: ".instruction",
+      infobar: ".infobar",
+      favMenu: ".fav-menu",
+      spinner: ".spinner",
+      panel: ".panel",
+      listPanel: ".list-panel",
+      favPanel: ".fav-panel",
+      overlay: ".overlay",
+      tooltip: ".tooltip",
       managePanel: ".manage-panel",
     },
     $,
   ),
   ...mapValues(
     {
-      rpcUrlInput: "rpcUrl", dec: "decrementBtn", inc: "incrementBtn",
-      allLoop: "loopAll", search: "searchInput", manage: "manageBtn",
+      rpcUrlInput: "rpcUrl",
+      dec: "decrementBtn",
+      inc: "incrementBtn",
+      allLoop: "loopAll",
+      search: "searchInput",
+      manage: "manageBtn",
     },
     byId,
   ),
@@ -103,8 +122,13 @@ const dom = {
 };
 
 const panels = [
-  dom.instruction, dom.panel, dom.listPanel, dom.favPanel,
-  dom.favMenu, dom.dropMenu, dom.managePanel,
+  dom.instruction,
+  dom.panel,
+  dom.listPanel,
+  dom.favPanel,
+  dom.favMenu,
+  dom.dropMenu,
+  dom.managePanel,
 ];
 
 const rpcUrl = localStorage.getItem("rpcUrl");
@@ -157,7 +181,8 @@ function rebuildRuntimeContracts() {
     const matchesBundled =
       bundled &&
       config.abi === bundled.abi &&
-      String(config.address).toLowerCase() === String(bundled.address).toLowerCase() &&
+      String(config.address).toLowerCase() ===
+        String(bundled.address).toLowerCase() &&
       config.platform === (bundled.platform || "") &&
       (config.startProjId ?? 0) === (bundled.startProjId ?? 0);
 
@@ -181,7 +206,8 @@ rebuildPlatformIndex();
 const contractAt = (key) => registry[key];
 const isV3 = (contract) => contractAt(contract).abi.startsWith("v3");
 const isFlex = (contract) => contractAt(contract).abi.endsWith("Flex");
-const stateFn = (contract) => (isV3(contract) ? "projectStateData" : "projectTokenInfo");
+const stateFn = (contract) =>
+  isV3(contract) ? "projectStateData" : "projectTokenInfo";
 
 const contractCall = (contract, fnName, ...args) => {
   const { abi, address } = contractAt(contract);
@@ -189,7 +215,9 @@ const contractCall = (contract, fnName, ...args) => {
 };
 
 const parseQuery = (query) => {
-  const [searchQuery = "", numberQuery = ""] = query.split("#").map((s) => s.trim());
+  const [searchQuery = "", numberQuery = ""] = query
+    .split("#")
+    .map((s) => s.trim());
   return { searchQuery, numberQuery };
 };
 
@@ -215,7 +243,10 @@ class ListManager {
     if (query === "curated") {
       this.filteredList = this.originalList.filter((line) => {
         const id = line.match(/^BLOCKS(?:\[[2-5]\])?(\d+)/);
-        return id && (curated.includes(parseInt(id[1])) || /^BLOCKS\[[45]\]/.test(line));
+        return (
+          id &&
+          (curated.includes(parseInt(id[1])) || /^BLOCKS\[[45]\]/.test(line))
+        );
       });
     } else {
       const exact = [];
@@ -225,7 +256,10 @@ class ListManager {
         const name = collection.trim().toLowerCase();
         const artistName = artist.trim().toLowerCase();
         if (name === query) exact.push(line);
-        else if (name.includes(query) || (artistName && artistName.includes(query)))
+        else if (
+          name.includes(query) ||
+          (artistName && artistName.includes(query))
+        )
           partial.push(line);
       });
       this.filteredList = exact.length ? exact : partial;
@@ -265,7 +299,9 @@ function listItemHTML(line, index, numberQuery = "", selected = false) {
 
 function displayList(items, numberQuery = "") {
   dom.listPanel.innerHTML = `<div>${items
-    .map((line, i) => listItemHTML(line, i, numberQuery, i === listManager.selectedIndex))
+    .map((line, i) =>
+      listItemHTML(line, i, numberQuery, i === listManager.selectedIndex),
+    )
     .join("")}</div>`;
 }
 
@@ -273,23 +309,37 @@ function handleKeyboardNavigation(event) {
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     const index = listManager.navigate(event.key === "ArrowUp" ? "up" : "down");
-    displayList(listManager.filteredList, parseQuery(dom.search.value.trim()).numberQuery);
-    dom.listPanel.querySelector(`[data-index="${index}"]`)?.scrollIntoView({ block: "nearest" });
+    displayList(
+      listManager.filteredList,
+      parseQuery(dom.search.value.trim()).numberQuery,
+    );
+    dom.listPanel
+      .querySelector(`[data-index="${index}"]`)
+      ?.scrollIntoView({ block: "nearest" });
   } else if (event.key === "Enter") {
     const selected = listManager.getSelected();
     const query = dom.search.value.trim();
     if (selected) getToken(selected, query);
     else if (query === "curated") getRandom(listManager.filteredList);
     else if (query === "") getRandom(listManager.originalList);
-    else if (listManager.filteredList.length) getToken(listManager.filteredList[0], query);
+    else if (listManager.filteredList.length)
+      getToken(listManager.filteredList[0], query);
   }
 }
 
 const fetchHash = (tokenId, contract) =>
-  contractCall(contract, contract === "BLOCKS" ? "showTokenHashes" : "tokenIdToHash", tokenId);
+  contractCall(
+    contract,
+    contract === "BLOCKS" ? "showTokenHashes" : "tokenIdToHash",
+    tokenId,
+  );
 
 const fetchProjectInfo = (projId, contract) =>
-  contractCall(contract, isV3(contract) ? "projectScriptDetails" : "projectScriptInfo", projId);
+  contractCall(
+    contract,
+    isV3(contract) ? "projectScriptDetails" : "projectScriptInfo",
+    projId,
+  );
 
 async function constructScript(projId, { scriptCount }, contract) {
   const count = Number(scriptCount);
@@ -322,16 +372,28 @@ function extractLibraryName([first]) {
 
 async function fetchEditionInfo(projId, contract) {
   const info = await contractCall(contract, stateFn(contract), projId);
-  return { edition: Number(info.maxInvocations), minted: Number(info.invocations) };
+  return {
+    edition: Number(info.maxInvocations),
+    minted: Number(info.invocations),
+  };
 }
 
 const fetchExtDepCount = async (projId, contract) =>
-  (await contractCall(contract, "projectExternalAssetDependencyCount", projId)) || null;
+  (await contractCall(
+    contract,
+    "projectExternalAssetDependencyCount",
+    projId,
+  )) || null;
 
 async function fetchCIDs(projId, count, contract) {
   const tuples = await Promise.all(
     Array.from({ length: Number(count) }, (_, i) =>
-      contractCall(contract, "projectExternalAssetDependencyByIndex", projId, i),
+      contractCall(
+        contract,
+        "projectExternalAssetDependencyByIndex",
+        projId,
+        i,
+      ),
     ),
   );
 
@@ -339,7 +401,12 @@ async function fetchCIDs(projId, count, contract) {
     const depType = Number(tuple.dependencyType || 0);
     const onchain = isV3(contract) && depType === 2;
     if (!onchain)
-      return { cid: tuple.cid, dependency_type: DEP_TYPES[depType] || "IPFS", data: null, isOnchain: false };
+      return {
+        cid: tuple.cid,
+        dependency_type: DEP_TYPES[depType] || "IPFS",
+        data: null,
+        isOnchain: false,
+      };
 
     let data = tuple.data || "";
     try {
@@ -362,12 +429,16 @@ async function fetchTokenParams(pmpAddress, contract, tokenId) {
     contractAt(contract).address,
     tokenId,
   ]).catch(() => []);
-  return Object.fromEntries(raw.map(([k, v]) => [k, typeof v === "bigint" ? v.toString() : v]));
+  return Object.fromEntries(
+    raw.map(([k, v]) => [k, typeof v === "bigint" ? v.toString() : v]),
+  );
 }
 
 async function loadTokenParams(extDep, contract, tokenId) {
   const pmpDep = findPmpDep(extDep);
-  return pmpDep ? fetchTokenParams(pmpDep.bytecode_address, contract, tokenId) : null;
+  return pmpDep
+    ? fetchTokenParams(pmpDep.bytecode_address, contract, tokenId)
+    : null;
 }
 
 async function grabData(tokenId, contract, updateOnly = false) {
@@ -385,25 +456,37 @@ async function grabData(tokenId, contract, updateOnly = false) {
 
     if (updateOnly) {
       const [hash, { owner, ensName }] = await live(
-        Promise.all([fetchHash(tokenId, contract), fetchOwner(tokenId, contract)]),
+        Promise.all([
+          fetchHash(tokenId, contract),
+          fetchOwner(tokenId, contract),
+        ]),
       );
-      const data = Object.assign(load("contractData"), { tokenId, contract, hash, owner, ensName });
-      const tokenParams = await live(loadTokenParams(data.extDep, contract, tokenId));
+      const data = Object.assign(load("contractData"), {
+        tokenId,
+        contract,
+        hash,
+        owner,
+        ensName,
+      });
+      const tokenParams = await live(
+        loadTokenParams(data.extDep, contract, tokenId),
+      );
       if (tokenParams) data.tokenParams = tokenParams;
       update(data);
       return;
     }
 
     const projId = Math.floor(tokenId / 1000000);
-    const [hash, projectInfo, detail, { owner, ensName }, { edition, minted }] = await live(
-      Promise.all([
-        fetchHash(tokenId, contract),
-        fetchProjectInfo(projId, contract),
-        contractCall(contract, "projectDetails", projId),
-        fetchOwner(tokenId, contract),
-        fetchEditionInfo(projId, contract),
-      ]),
-    );
+    const [hash, projectInfo, detail, { owner, ensName }, { edition, minted }] =
+      await live(
+        Promise.all([
+          fetchHash(tokenId, contract),
+          fetchProjectInfo(projId, contract),
+          contractCall(contract, "projectDetails", projId),
+          fetchOwner(tokenId, contract),
+          fetchEditionInfo(projId, contract),
+        ]),
+      );
 
     const extLib = extractLibraryName(projectInfo);
     const script = await live(constructScript(projId, projectInfo, contract));
@@ -417,8 +500,19 @@ async function grabData(tokenId, contract, updateOnly = false) {
     }
 
     update({
-      tokenId, contract, projId, hash, script, detail, owner, ensName, extLib,
-      edition, minted, extDep, tokenParams,
+      tokenId,
+      contract,
+      projId,
+      hash,
+      script,
+      detail,
+      owner,
+      ensName,
+      extLib,
+      edition,
+      minted,
+      extDep,
+      tokenParams,
     });
   } catch (error) {
     if (requestId !== grabRequestId) return;
@@ -431,7 +525,9 @@ function normalizeContract(data) {
   const { contractKey, ...rest } = data;
   const key =
     contractKey ??
-    (typeof data.contract === "string" ? data.contract : Object.keys(registry)[data.contract]);
+    (typeof data.contract === "string"
+      ? data.contract
+      : Object.keys(registry)[data.contract]);
   return registry[key] ? { ...rest, contract: key } : null;
 }
 
@@ -449,13 +545,24 @@ function update(data, { cancelPending = false } = {}) {
   save("contractData", contractData);
   pushItemToLocalStorage(contractData);
   injectFrame();
-  updateUI({ ...contractData, platform: getPlatform(contractData.contract, contractData.projId) });
+  updateUI({
+    ...contractData,
+    platform: getPlatform(contractData.contract, contractData.projId),
+  });
   setUIControls();
   toggleSpin(false);
   return true;
 }
 
-function pushItemToLocalStorage({ contract, tokenId, hash, script, extLib, extDep = [], tokenParams }) {
+function pushItemToLocalStorage({
+  contract,
+  tokenId,
+  hash,
+  script,
+  extLib,
+  extDep = [],
+  tokenParams,
+}) {
   script = canonicalizeGateways(script);
 
   const src = [libs[extLib]];
@@ -465,7 +572,8 @@ function pushItemToLocalStorage({ contract, tokenId, hash, script, extLib, extDe
 
   if (extDep.length) {
     tokenData.externalAssetDependencies = extDep.map((d) => {
-      const hasParams = isPmpDep(d) && tokenParams && Object.keys(tokenParams).length > 0;
+      const hasParams =
+        isPmpDep(d) && tokenParams && Object.keys(tokenParams).length > 0;
       return {
         cid: canonicalizeGateways(d.cid),
         dependency_type: d.dependency_type,
@@ -499,17 +607,25 @@ function getPlatform(contractName, projId) {
     if (playground.includes(projId)) return "Art Blocks Playground";
     return projId < 374 ? "Art Blocks Factory" : "Art Blocks Presents";
   }
-  return registry[contractName]?.platform || (isStudio(contractName) ? "Art Blocks Studio" : "");
+  return (
+    registry[contractName]?.platform ||
+    (isStudio(contractName) ? "Art Blocks Studio" : "")
+  );
 }
 
 const getLibVersion = (extLib) =>
-  Object.keys(libs).find((key) => key.startsWith(extLib.replace(/js$/, "") + "@")) || extLib;
+  Object.keys(libs).find((key) =>
+    key.startsWith(extLib.replace(/js$/, "") + "@"),
+  ) || extLib;
 
 const showExtDep = (dep) =>
-  dep && !["ONCHAIN", "ART_BLOCKS_DEPENDENCY_REGISTRY"].includes(dep.dependency_type);
+  dep &&
+  !["ONCHAIN", "ART_BLOCKS_DEPENDENCY_REGISTRY"].includes(dep.dependency_type);
 
 const getExtDepType = (dep, contract) =>
-  contract === "MOMENTFLEX" || dep.dependency_type === "IPFS" ? "ipfs" : "arweave";
+  contract === "MOMENTFLEX" || dep.dependency_type === "IPFS"
+    ? "ipfs"
+    : "arweave";
 
 const editionTxt = (edition, minted) =>
   edition - minted > 0
@@ -517,7 +633,9 @@ const editionTxt = (edition, minted) =>
     : `${edition} Work${edition > 1 ? "s" : ""}`;
 
 const createSection = (title, content) =>
-  content ? `<div class="section"><p class="more">${title} <br> ${content}</p></div>` : "";
+  content
+    ? `<div class="section"><p class="more">${title} <br> ${content}</p></div>`
+    : "";
 
 const extractDomain = (href) => new URL(href).host.replace(/^www\./, "");
 
@@ -530,7 +648,10 @@ function renderInfoTitle(text) {
   dom.info.appendChild(span);
 
   if (span.offsetWidth > dom.info.offsetWidth) {
-    dom.info.style.setProperty("--scroll-duration", `${span.offsetWidth / 30}s`);
+    dom.info.style.setProperty(
+      "--scroll-duration",
+      `${span.offsetWidth / 30}s`,
+    );
     const duplicate = span.cloneNode(true);
     duplicate.setAttribute("aria-hidden", "true");
     dom.info.appendChild(duplicate);
@@ -538,14 +659,31 @@ function renderInfoTitle(text) {
   }
 }
 
-function updateUI({ contract, owner, ensName, extLib, detail, tokenId, platform, edition, minted, extDep }) {
-  renderInfoTitle(`${detail[0]} #${shortId(tokenId)}${detail[1] ? ` / ${detail[1]}` : ""}`);
+function updateUI({
+  contract,
+  owner,
+  ensName,
+  extLib,
+  detail,
+  tokenId,
+  platform,
+  edition,
+  minted,
+  extDep,
+}) {
+  renderInfoTitle(
+    `${detail[0]} #${shortId(tokenId)}${detail[1] ? ` / ${detail[1]}` : ""}`,
+  );
 
   const first = extDep[0];
-  const showLib = extLib && !["js", "svg", "custom"].some((prefix) => extLib.startsWith(prefix));
+  const showLib =
+    extLib &&
+    !["js", "svg", "custom"].some((prefix) => extLib.startsWith(prefix));
   const libInfo = showLib
     ? escapeHTML(getLibVersion(extLib)) +
-      (first?.cid && first.cid.length < 10 ? ` <br> ${escapeHTML(first.cid)}` : "")
+      (first?.cid && first.cid.length < 10
+        ? ` <br> ${escapeHTML(first.cid)}`
+        : "")
     : "";
   const extInfo =
     showExtDep(first) || contract === "MOMENTFLEX"
@@ -594,7 +732,12 @@ function updateUI({ contract, owner, ensName, extLib, detail, tokenId, platform,
 
 function injectFrame() {
   try {
-    const { src: rawSrc = [], tokenIdHash, process, script } = load("scriptData");
+    const {
+      src: rawSrc = [],
+      tokenIdHash,
+      process,
+      script,
+    } = load("scriptData");
     const src = (Array.isArray(rawSrc) ? rawSrc : []).filter(Boolean);
     const { extLib } = contractData;
 
@@ -637,10 +780,13 @@ function getToken(line, searchQuery) {
   if (!match) return;
 
   const [, contract, projIdStr, tokenStr] = match;
-  if (!registry[contract]) return console.error(`Unknown contract in collection line: ${contract}`);
+  if (!registry[contract])
+    return console.error(`Unknown contract in collection line: ${contract}`);
 
   const numberMatch = searchQuery.match(/#\s*(\d+)/);
-  const pick = numberMatch ? parseInt(numberMatch[1]) : Math.floor(Math.random() * parseInt(tokenStr));
+  const pick = numberMatch
+    ? parseInt(numberMatch[1])
+    : Math.floor(Math.random() * parseInt(tokenStr));
 
   grabData(makeTokenId(parseInt(projIdStr), pick), contract);
   dom.search.value = "";
@@ -650,7 +796,9 @@ function getToken(line, searchQuery) {
 
 function getRandom(source) {
   if (Array.isArray(source)) {
-    const usable = source.filter((line) => registry[ov.parseListLine(line)?.contract]);
+    const usable = source.filter(
+      (line) => registry[ov.parseListLine(line)?.contract],
+    );
     if (usable.length) getToken(randomItem(usable), "");
   } else if (source && Object.keys(source).length) {
     update(source[randomItem(Object.keys(source))], { cancelPending: true });
@@ -660,13 +808,17 @@ function getRandom(source) {
 function exploreAlgo() {
   if (contractData.detail[0] === "Unigrids") return;
 
-  const hash = Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+  const hash = Array.from({ length: 64 }, () =>
+    Math.floor(Math.random() * 16).toString(16),
+  ).join("");
   const base = contractData.projId * 1000000;
   const minToken = base + contractData.minted;
   const maxToken = base + 999999;
   if (minToken > maxToken) return;
 
-  const tokenId = Math.floor(Math.random() * (maxToken - minToken + 1) + minToken);
+  const tokenId = Math.floor(
+    Math.random() * (maxToken - minToken + 1) + minToken,
+  );
   Object.assign(contractData, { hash, tokenId, owner: "", ensName: "" });
   update(contractData, { cancelPending: true });
 }
@@ -674,14 +826,19 @@ function exploreAlgo() {
 function stepTokenId(dir) {
   if (!contractData || contractData.minted <= 0) return;
   const { minted, projId } = contractData;
-  contractData.tokenId = makeTokenId(projId, (shortId(contractData.tokenId) + dir + minted) % minted);
+  contractData.tokenId = makeTokenId(
+    projId,
+    (shortId(contractData.tokenId) + dir + minted) % minted,
+  );
   grabData(contractData.tokenId, contractData.contract, true);
 }
 
 function findCurrentCollectionLine(name) {
   return listManager.originalList.find((line) => {
     const p = ov.parseListLine(line);
-    return p && p.contract === contractData?.contract && p.collection.trim() === name;
+    return (
+      p && p.contract === contractData?.contract && p.collection.trim() === name
+    );
   });
 }
 
@@ -732,12 +889,14 @@ function checkLoop() {
 
 function handleLoop(action) {
   const input = dom.loopInput.value.trim();
-  const interval = input === "" ? loopState.interval : parseInt(input, 10) * 60000;
-  const invalid = !Number.isFinite(interval) || interval <= 0
-    ? "Please enter a time in minutes."
-    : action === "favLoop" && !Object.keys(favorite).length
-      ? "Save a favorite first."
-      : "";
+  const interval =
+    input === "" ? loopState.interval : parseInt(input, 10) * 60000;
+  const invalid =
+    !Number.isFinite(interval) || interval <= 0
+      ? "Please enter a time in minutes."
+      : action === "favLoop" && !Object.keys(favorite).length
+        ? "Save a favorite first."
+        : "";
 
   if (invalid) {
     alert(invalid);
@@ -762,7 +921,9 @@ function saveOutput() {
   let content = lastFrameHTML;
   try {
     content = dom.frame.contentDocument?.documentElement?.outerHTML || content;
-  } catch { /* cross-origin frame: fall back to the HTML we injected */ }
+  } catch {
+    /* cross-origin frame: fall back to the HTML we injected */
+  }
   if (!content) return;
 
   const url = URL.createObjectURL(new Blob([content], { type: "text/html" }));
@@ -796,12 +957,17 @@ function displayFavoriteList() {
     const hasId = data.tokenId !== undefined && data.tokenId !== null;
 
     const row = document.createElement("p");
-    row.style.cssText = "display:flex; justify-content:space-between; align-items:center";
+    row.style.cssText =
+      "display:flex; justify-content:space-between; align-items:center";
 
     const label = document.createElement("span");
     label.className = "fav-item";
     label.textContent = hasId ? `${name} #${shortId(data.tokenId)}` : name;
-    label.appendChild(Object.assign(document.createElement("span"), { textContent: data.detail?.[1] ?? "" }));
+    label.appendChild(
+      Object.assign(document.createElement("span"), {
+        textContent: data.detail?.[1] ?? "",
+      }),
+    );
 
     const del = document.createElement("span");
     del.className = "delete-btn";
@@ -823,15 +989,22 @@ function displayFavoriteList() {
   });
 }
 
-const clearDataStorage = () => ["contractData", "scriptData"].forEach((d) => localStorage.removeItem(d));
+const clearDataStorage = () =>
+  ["contractData", "scriptData"].forEach((d) => localStorage.removeItem(d));
 
 const clearPanels = () =>
-  [dom.overlay, dom.infobar, ...panels].forEach((el) => el.classList.remove("active"));
+  [dom.overlay, dom.infobar, ...panels].forEach((el) =>
+    el.classList.remove("active"),
+  );
 
 const togglePanel = (panel) => {
-  panels.forEach((p) => (p !== panel ? p.classList.remove("active") : (p.scrollTop = 0)));
+  panels.forEach((p) =>
+    p !== panel ? p.classList.remove("active") : (p.scrollTop = 0),
+  );
   const active = panel.classList.toggle("active");
-  [dom.overlay, dom.infobar].forEach((el) => el.classList.toggle("active", active));
+  [dom.overlay, dom.infobar].forEach((el) =>
+    el.classList.toggle("active", active),
+  );
 };
 
 const bindPanelToggle = (el, panel, before) =>
@@ -879,7 +1052,9 @@ async function copyText(text) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    const area = Object.assign(document.createElement("textarea"), { value: text });
+    const area = Object.assign(document.createElement("textarea"), {
+      value: text,
+    });
     area.style.cssText = "position:fixed;opacity:0";
     document.body.appendChild(area);
     area.select();
@@ -901,7 +1076,8 @@ const fail = (element, message) => {
 
 function persistOverlay() {
   const saved = ov.saveOverlay(overlay);
-  if (!saved) fail(dom.collectionStatus, "Could not save changes in this browser.");
+  if (!saved)
+    fail(dom.collectionStatus, "Could not save changes in this browser.");
   return saved;
 }
 
@@ -923,7 +1099,8 @@ function populateManagementSelects() {
     .filter((name) => !["PMPV0", "bm", "v1"].includes(name))
     .map((name) => `<option value="${name}">${name}</option>`)
     .join("");
-  dom.contractAbi.value = selected && abiProfiles[selected] ? selected : "v3Flex";
+  dom.contractAbi.value =
+    selected && abiProfiles[selected] ? selected : "v3Flex";
 }
 
 function refreshLibrary({ contracts = false } = {}) {
@@ -945,7 +1122,9 @@ function refreshLibrary({ contracts = false } = {}) {
   if (dom.listPanel.classList.contains("active")) {
     const { searchQuery, numberQuery } = parseQuery(dom.search.value.trim());
     displayList(
-      searchQuery ? listManager.filterByQuery(searchQuery) : listManager.originalList,
+      searchQuery
+        ? listManager.filterByQuery(searchQuery)
+        : listManager.originalList,
       searchQuery ? numberQuery : "",
     );
   }
@@ -955,19 +1134,25 @@ function refreshLibrary({ contracts = false } = {}) {
 }
 
 function renderManageList() {
-  listManageEntries = ov.listEntries(list, overlay).filter((entry) => entry.kind !== "base");
+  listManageEntries = ov
+    .listEntries(list, overlay)
+    .filter((entry) => entry.kind !== "base");
 
   if (!listManageEntries.length) {
-    dom.manageListRows.innerHTML = '<p class="manage-status">No local changes yet.</p>';
+    dom.manageListRows.innerHTML =
+      '<p class="manage-status">No local changes yet.</p>';
     return;
   }
 
   dom.manageListRows.innerHTML = listManageEntries
     .map((entry, index) => {
-      const hidden = entry.kind === "removed" || ov.parseListLine(entry.line)?.hidden;
+      const hidden =
+        entry.kind === "removed" || ov.parseListLine(entry.line)?.hidden;
       const actions = hidden
         ? manageButton("unhide", "Unhide") + manageButton("remove", "Remove")
-        : manageButton("edit", "Edit") + manageButton("hide", "Hide") + manageButton("remove", "Remove");
+        : manageButton("edit", "Edit") +
+          manageButton("hide", "Hide") +
+          manageButton("remove", "Remove");
 
       return `<div class="manage-item ${entry.kind === "removed" ? "removed" : hidden ? "hidden" : ""}" data-entry-index="${index}">
         <p class="manage-item-main">${escapeHTML(entry.line)}</p>
@@ -981,7 +1166,11 @@ function renderManageList() {
 }
 
 const contractKind = (key) =>
-  !baseContractRegistry[key] ? "custom" : overlay.contracts[key] ? "overridden" : "bundled";
+  !baseContractRegistry[key]
+    ? "custom"
+    : overlay.contracts[key]
+      ? "overridden"
+      : "bundled";
 
 function renderManageContracts() {
   contractManageEntries = Object.keys(registry).filter(
@@ -1038,7 +1227,11 @@ function startListEdit(entry) {
   const parsed = ov.parseListLine(entry.line);
   if (!parsed) return;
 
-  listEdit = { parsed, original: entry.original, additionLine: entry.kind === "added" ? entry.line : null };
+  listEdit = {
+    parsed,
+    original: entry.original,
+    additionLine: entry.kind === "added" ? entry.line : null,
+  };
 
   setCollectionFormOpen(true);
   dom.collectionTarget.textContent = `Edit ${parsed.contract}${parsed.projectId}`;
@@ -1063,7 +1256,8 @@ function startContractEdit(key) {
   dom.contractForm.scrollIntoView({ block: "nearest" });
 }
 
-const countKind = (results, kind) => results.filter((r) => r.kind === kind).length;
+const countKind = (results, kind) =>
+  results.filter((r) => r.kind === kind).length;
 
 function renderUpdateResults() {
   if (!updateResults.length) {
@@ -1076,7 +1270,9 @@ function renderUpdateResults() {
     .slice(0, limit)
     .map((result, index) => {
       const isNew = result.kind === "new";
-      const badge = isNew ? "new" : `${result.oldWorks} &rarr; ${result.newWorks} works`;
+      const badge = isNew
+        ? "new"
+        : `${result.oldWorks} &rarr; ${result.newWorks} works`;
       return `<div class="manage-item" data-update-index="${index}">
         <p class="manage-item-main">${escapeHTML(result.line)}</p>
         <div class="manage-item-actions">
@@ -1093,7 +1289,8 @@ function renderUpdateResults() {
       ? `<p class="manage-status">Showing first ${limit} of ${updateResults.length}. Apply all the results.</p>`
       : "";
   const kinds = new Set(updateResults.map((r) => r.kind));
-  const applyLabel = kinds.size > 1 ? "Apply all" : kinds.has("new") ? "Add all" : "Update all";
+  const applyLabel =
+    kinds.size > 1 ? "Apply all" : kinds.has("new") ? "Add all" : "Update all";
 
   dom.manageUpdateResults.innerHTML = `${rows}${more}
     <div class="manage-row">
@@ -1103,7 +1300,9 @@ function renderUpdateResults() {
 
 async function fetchStartingProjectId(address, abi) {
   try {
-    const start = Number(await call(address, abiProfiles[abi], "startingProjectId", []));
+    const start = Number(
+      await call(address, abiProfiles[abi], "startingProjectId", []),
+    );
     return Number.isFinite(start) ? start : 0;
   } catch {
     return 0;
@@ -1114,18 +1313,30 @@ async function fetchProjectLines(contractName, { onLine, onProgress } = {}) {
   const config = registry[contractName];
   if (!config) throw new Error(`Unknown contract: ${contractName}`);
 
-  const chainStart = isV3(contractName) ? await fetchStartingProjectId(config.address, config.abi) : 0;
+  const chainStart = isV3(contractName)
+    ? await fetchStartingProjectId(config.address, config.abi)
+    : 0;
   const start = Math.max(config.startProjId || 0, chainStart);
   const end = Number(await contractCall(contractName, "nextProjectId"));
-  const ids = Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i);
+  const ids = Array.from(
+    { length: Math.max(0, end - start) },
+    (_, i) => start + i,
+  );
 
   for (let offset = 0; offset < ids.length; offset += FETCH_BATCH_SIZE) {
     const batchIds = ids.slice(offset, offset + FETCH_BATCH_SIZE);
     const results = await Promise.all(
       batchIds.map(async (id) => {
         try {
-          const detail = await contractCall(contractName, "projectDetails", id.toString());
-          return [detail, await contractCall(contractName, stateFn(contractName), id)];
+          const detail = await contractCall(
+            contractName,
+            "projectDetails",
+            id.toString(),
+          );
+          return [
+            detail,
+            await contractCall(contractName, stateFn(contractName), id),
+          ];
         } catch {
           return null;
         }
@@ -1136,7 +1347,9 @@ async function fetchProjectLines(contractName, { onLine, onProgress } = {}) {
       if (!result) return;
       const [detail, token] = result;
       const noun = Number(token.invocations) === 1 ? "Work" : "Works";
-      onLine?.(`${contractName}${batchIds[i]} # ${detail[0]} / ${detail[1]} # ${token.invocations} ${noun}`);
+      onLine?.(
+        `${contractName}${batchIds[i]} # ${detail[0]} / ${detail[1]} # ${token.invocations} ${noun}`,
+      );
     });
 
     onProgress?.({ scanned: offset + batchIds.length, total: ids.length });
@@ -1164,7 +1377,8 @@ async function scanContract(name, known, currentEntries, onProgress) {
 }
 
 async function updateAllContracts() {
-  if (!rpcUrl) return setManageStatus(dom.updateStatus, "Set an RPC URL first.", true);
+  if (!rpcUrl)
+    return setManageStatus(dom.updateStatus, "Set an RPC URL first.", true);
   if (updateRunning) return;
 
   updateRunning = true;
@@ -1175,27 +1389,37 @@ async function updateAllContracts() {
 
   const known = ov.knownListIdentities(list, overlay);
   const currentEntries = ov.currentLibraryEntries(list, overlay);
-  const contracts = Object.keys(registry).filter((key) => !frozenContracts.has(key));
+  const contracts = Object.keys(registry).filter(
+    (key) => !frozenContracts.has(key),
+  );
   let failed = 0;
 
   try {
     for (const [i, key] of contracts.entries()) {
-      setManageStatus(dom.updateStatus, `Checking ${key} (${i + 1}/${contracts.length})...`);
+      setManageStatus(
+        dom.updateStatus,
+        `Checking ${key} (${i + 1}/${contracts.length})...`,
+      );
 
       try {
         updateResults.push(
-          ...(await scanContract(key, known, currentEntries, ({ scanned, total, results }) => {
-            const found = [
-              [countKind(results, "new"), "new"],
-              [countKind(results, "changed"), "changed"],
-            ]
-              .filter(([count]) => count)
-              .map(([count, label]) => `${count} ${label}`);
-            setManageStatus(
-              dom.updateStatus,
-              `${key}: ${scanned}/${total} checked${found.length ? ` (${found.join(", ")})` : ""}...`,
-            );
-          })),
+          ...(await scanContract(
+            key,
+            known,
+            currentEntries,
+            ({ scanned, total, results }) => {
+              const found = [
+                [countKind(results, "new"), "new"],
+                [countKind(results, "changed"), "changed"],
+              ]
+                .filter(([count]) => count)
+                .map(([count, label]) => `${count} ${label}`);
+              setManageStatus(
+                dom.updateStatus,
+                `${key}: ${scanned}/${total} checked${found.length ? ` (${found.join(", ")})` : ""}...`,
+              );
+            },
+          )),
         );
       } catch (error) {
         failed += 1;
@@ -1262,19 +1486,26 @@ function initLibraryManager() {
       return renderUpdateResults();
     }
 
-    const rowIndex = Number(button.closest("[data-update-index]")?.dataset.updateIndex);
+    const rowIndex = Number(
+      button.closest("[data-update-index]")?.dataset.updateIndex,
+    );
     const result = updateResults[rowIndex];
     if (!result) return;
     updateResults.splice(rowIndex, 1);
 
     if (action === "apply") {
       ov.applyUpdateResult(overlay, result);
-      commitChanges(dom.updateStatus, result.kind === "new" ? "Collection added." : "Artwork count updated.");
+      commitChanges(
+        dom.updateStatus,
+        result.kind === "new" ? "Collection added." : "Artwork count updated.",
+      );
     }
     renderUpdateResults();
   });
 
-  dom.contractSectionToggle.addEventListener("click", () => setContractSectionOpen(!contractSectionOpen));
+  dom.contractSectionToggle.addEventListener("click", () =>
+    setContractSectionOpen(!contractSectionOpen),
+  );
 
   dom.contractToggle.addEventListener("click", () => {
     setContractFormOpen(dom.contractForm.hidden);
@@ -1283,13 +1514,18 @@ function initLibraryManager() {
 
   dom.manageListRows.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
-    const entry = listManageEntries[Number(button?.closest("[data-entry-index]")?.dataset.entryIndex)];
+    const entry =
+      listManageEntries[
+        Number(button?.closest("[data-entry-index]")?.dataset.entryIndex)
+      ];
     if (!entry) return;
 
     const action = button.dataset.action;
     const isAdded = entry.kind === "added";
     const editingThis = () =>
-      listEdit && (listEdit.original === entry.original || listEdit.additionLine === entry.line);
+      listEdit &&
+      (listEdit.original === entry.original ||
+        listEdit.additionLine === entry.line);
 
     if (action === "edit") {
       startListEdit(entry);
@@ -1297,15 +1533,22 @@ function initLibraryManager() {
       if (editingThis()) setCollectionFormOpen(false);
       if (isAdded) ov.hideAddition(overlay, entry.line);
       else ov.applyRemove(overlay, entry.original);
-      commitChanges(dom.collectionStatus, "Collection hidden. It stays here so you can unhide it.");
+      commitChanges(
+        dom.collectionStatus,
+        "Collection hidden. It stays here so you can unhide it.",
+      );
     } else if (action === "unhide") {
       if (entry.kind === "removed") ov.restoreOriginal(overlay, entry.original);
       else ov.unhideAddition(overlay, entry.line);
-      commitChanges(dom.collectionStatus, "Collection unhidden. It is back in the library.");
+      commitChanges(
+        dom.collectionStatus,
+        "Collection unhidden. It is back in the library.",
+      );
     } else if (action === "remove") {
       if (!confirm("Discard this local change?")) return;
       if (editingThis()) setCollectionFormOpen(false);
-      if (isAdded) overlay.list = overlay.list.filter((c) => c.line !== entry.line);
+      if (isAdded)
+        overlay.list = overlay.list.filter((c) => c.line !== entry.line);
       else {
         ov.restoreOriginal(overlay, entry.original);
         ov.removeEdit(overlay, entry.original);
@@ -1321,11 +1564,13 @@ function initLibraryManager() {
 
   dom.collectionForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!listEdit) return fail(dom.collectionStatus, "Choose a collection to edit.");
+    if (!listEdit)
+      return fail(dom.collectionStatus, "Choose a collection to edit.");
 
     const collection = dom.collectionName.value.trim();
     const works = Number(dom.collectionWorks.value);
-    if (!collection) return fail(dom.collectionStatus, "Enter a collection name.");
+    if (!collection)
+      return fail(dom.collectionStatus, "Enter a collection name.");
     if (!Number.isInteger(works) || works < 0)
       return fail(dom.collectionStatus, "Enter a valid work count.");
 
@@ -1339,17 +1584,25 @@ function initLibraryManager() {
       works,
     );
     if (!ov.parseListLine(line))
-      return fail(dom.collectionStatus, "Contract keys must be letters, optionally followed by [number].");
+      return fail(
+        dom.collectionStatus,
+        "Contract keys must be letters, optionally followed by [number].",
+      );
 
-    if (listEdit.additionLine) ov.applyAdd(overlay, line, listEdit.additionLine);
+    if (listEdit.additionLine)
+      ov.applyAdd(overlay, line, listEdit.additionLine);
     else ov.applyEdit(overlay, listEdit.original, line);
 
-    if (commitChanges(dom.collectionStatus, "Collection saved.")) setCollectionFormOpen(false);
+    if (commitChanges(dom.collectionStatus, "Collection saved."))
+      setCollectionFormOpen(false);
   });
 
   dom.manageContractRows.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
-    const key = contractManageEntries[Number(button?.closest("[data-contract-index]")?.dataset.contractIndex)];
+    const key =
+      contractManageEntries[
+        Number(button?.closest("[data-contract-index]")?.dataset.contractIndex)
+      ];
     if (!key) return;
 
     if (button.dataset.action === "edit") return startContractEdit(key);
@@ -1381,19 +1634,31 @@ function initLibraryManager() {
       startProjId: dom.contractStart.value,
     });
     if (!config || !abiProfiles[config.abi])
-      return fail(dom.contractStatus, "Enter a valid ABI, 0x address and start project ID (if set).");
+      return fail(
+        dom.contractStatus,
+        "Enter a valid ABI, 0x address and start project ID (if set).",
+      );
 
     let key = contractEditKey;
     if (!key) {
       if (!rpcUrl) return fail(dom.contractStatus, "Set an RPC URL first.");
       try {
-        key = keyFromSymbol(await call(config.address, symbolAbi, "symbol", []), (k) => !!registry[k]);
+        key = keyFromSymbol(
+          await call(config.address, symbolAbi, "symbol", []),
+          (k) => !!registry[k],
+        );
       } catch (error) {
         console.error("symbol() lookup failed:", error);
-        return fail(dom.contractStatus, `Could not read symbol(): ${error.message}`);
+        return fail(
+          dom.contractStatus,
+          `Could not read symbol(): ${error.message}`,
+        );
       }
       if (!key || registry[key])
-        return fail(dom.contractStatus, `Key "${key}" is empty or already used.`);
+        return fail(
+          dom.contractStatus,
+          `Key "${key}" is empty or already used.`,
+        );
 
       if (config.startProjId === undefined) {
         const start = await fetchStartingProjectId(config.address, config.abi);
@@ -1405,7 +1670,8 @@ function initLibraryManager() {
     const message = contractEditKey
       ? "Contract updated."
       : `Contract added as ${key}. Press "Update list" to fetch its collections.`;
-    if (commitChanges(dom.contractStatus, message, { contracts: true })) setContractFormOpen(false);
+    if (commitChanges(dom.contractStatus, message, { contracts: true }))
+      setContractFormOpen(false);
   });
 
   bindCopyButton(
@@ -1432,7 +1698,9 @@ function initLibraryManager() {
     setContractFormOpen(false);
     updateResults = [];
     renderUpdateResults();
-    [dom.collectionStatus, dom.contractStatus, dom.updateStatus].forEach((el) => setManageStatus(el, ""));
+    [dom.collectionStatus, dom.contractStatus, dom.updateStatus].forEach((el) =>
+      setManageStatus(el, ""),
+    );
     setManageStatus(dom.copyStatus, "Local changes cleared.");
   });
 }
@@ -1499,8 +1767,13 @@ function initTooltips() {
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 function setTheme(themeName) {
-  dom.themeBtns.forEach((btn) => btn.setAttribute("data-active", btn.dataset.theme === themeName));
-  dom.root.classList.toggle("dark-mode", themeName === "system" ? prefersDark.matches : themeName === "dark");
+  dom.themeBtns.forEach((btn) =>
+    btn.setAttribute("data-active", btn.dataset.theme === themeName),
+  );
+  dom.root.classList.toggle(
+    "dark-mode",
+    themeName === "system" ? prefersDark.matches : themeName === "dark",
+  );
   localStorage.setItem("themePreference", themeName);
 }
 
@@ -1532,7 +1805,9 @@ dom.search.addEventListener("input", (event) => {
 
   if (query.startsWith("#") && contractData) {
     const num = query.substring(1);
-    const line = /^\d*$/.test(num) ? findCurrentCollectionLine(contractData.detail[0].trim()) : null;
+    const line = /^\d*$/.test(num)
+      ? findCurrentCollectionLine(contractData.detail[0].trim())
+      : null;
 
     if (!line) {
       listManager.reset();
@@ -1584,15 +1859,21 @@ dom.favSave.addEventListener("click", () => {
   clearPanels();
 });
 
-loopTypes.forEach((type) => dom[`${type}Loop`].addEventListener("click", () => handleLoop(`${type}Loop`)));
+loopTypes.forEach((type) =>
+  dom[`${type}Loop`].addEventListener("click", () => handleLoop(`${type}Loop`)),
+);
 
 dom.stopLoop.addEventListener("click", stopLoop);
 dom.inc.addEventListener("click", () => stepTokenId(1));
 dom.dec.addEventListener("click", () => stepTokenId(-1));
-dom.randomButton.addEventListener("click", () => getRandom(listManager.originalList));
+dom.randomButton.addEventListener("click", () =>
+  getRandom(listManager.originalList),
+);
 dom.explore.addEventListener("click", exploreAlgo);
 
-panels.forEach((panel) => panel.addEventListener("click", (event) => event.stopPropagation()));
+panels.forEach((panel) =>
+  panel.addEventListener("click", (event) => event.stopPropagation()),
+);
 
 dom.panel.addEventListener("click", (event) => {
   const copyBtn = event.target.closest(".copy-txt");
@@ -1601,17 +1882,24 @@ dom.panel.addEventListener("click", (event) => {
   copyText(copyBtn.dataset.text);
 
   const icon = copyBtn.querySelector("i");
-  const swap = (from, to) => from.forEach((cls, i) => icon.classList.replace(cls, to[i]));
+  const swap = (from, to) =>
+    from.forEach((cls, i) => icon.classList.replace(cls, to[i]));
   swap(["fa-regular", "fa-copy"], ["fa-solid", "fa-check"]);
-  setTimeout(() => swap(["fa-solid", "fa-check"], ["fa-regular", "fa-copy"]), 1000);
+  setTimeout(
+    () => swap(["fa-solid", "fa-check"], ["fa-regular", "fa-copy"]),
+    1000,
+  );
 });
 
 document.addEventListener("click", clearPanels);
 
-dom.themeBtns.forEach((button) => button.addEventListener("click", () => setTheme(button.dataset.theme)));
+dom.themeBtns.forEach((button) =>
+  button.addEventListener("click", () => setTheme(button.dataset.theme)),
+);
 
 prefersDark.addEventListener("change", (event) => {
-  if (localStorage.getItem("themePreference") === "system") dom.root.classList.toggle("dark-mode", event.matches);
+  if (localStorage.getItem("themePreference") === "system")
+    dom.root.classList.toggle("dark-mode", event.matches);
 });
 
 updateLoopButton();
