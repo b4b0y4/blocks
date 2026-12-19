@@ -20,7 +20,14 @@ const scriptInfo = (extra, legacy) =>
   view(
     "projectScriptInfo",
     PID,
-    [s("scriptJSON"), u("scriptCount"), ...extra, s("ipfsHash"), b("locked"), b("paused")],
+    [
+      s("scriptJSON"),
+      u("scriptCount"),
+      ...extra,
+      s("ipfsHash"),
+      b("locked"),
+      b("paused"),
+    ],
     legacy,
   );
 const tokenInfo = (withCurrency, legacy) =>
@@ -61,16 +68,31 @@ const extDepByIndex = (enumName, structName, withExtra) =>
     ],
   );
 
-const details = [s("projectName"), s("artist"), s("description"), s("website"), s("license")];
+const details = [
+  s("projectName"),
+  s("artist"),
+  s("description"),
+  s("website"),
+  s("license"),
+];
 const nextProjectId = view("nextProjectId", [], [u()]);
 const startingProjectId = view("startingProjectId", [], [u()]);
 const ownerOf = view("ownerOf", [u("tokenId")], [a()]);
 const tokenIdToHash = view("tokenIdToHash", [u()], [type("bytes32")()]);
-const scriptByIndex = view("projectScriptByIndex", [u("_projectId"), u("_index")], [s()]);
+const scriptByIndex = view(
+  "projectScriptByIndex",
+  [u("_projectId"), u("_index")],
+  [s()],
+);
 const arweaveGateway = view("preferredArweaveGateway", [], [s()]);
 const ipfsGateway = view("preferredIPFSGateway", [], [s()]);
 const extDepCount = view("projectExternalAssetDependencyCount", PID, [u()]);
-const detailsDynamic = view("projectDetails", PID, [...details, b("dynamic")], true);
+const detailsDynamic = view(
+  "projectDetails",
+  PID,
+  [...details, b("dynamic")],
+  true,
+);
 const detailsPlain = view("projectDetails", PID, details);
 const scriptDetails = view("projectScriptDetails", PID, [
   s("scriptTypeAndVersion"),
@@ -203,25 +225,57 @@ const reg = (abi, address, platform, startProjId) => ({
 export const contractRegistry = {
   PMPV0: reg("PMPV0", "0x00000000A78E278b2d2e2935FaeBe19ee9F1FF14"),
   BLOCKS: reg("v1", "0x059EDD72Cd353dF5106D2B9cC5ab83a52287aC3a"),
-  "BLOCKS[2]": reg("v2", "0xa7d8d9ef8D8Ce8992Df33D8b8CF4Aebabd5bD270", undefined, 3),
-  "BLOCKS[3]": reg("v3", "0x99a9B7c1116f9ceEB1652de04d5969CcE509B069", undefined, 374),
-  "BLOCKS[4]": reg("v3", "0xAB0000000000aa06f89B268D604a9c1C41524Ac6", "Art Blocks Curated", 494),
+  "BLOCKS[2]": reg(
+    "v2",
+    "0xa7d8d9ef8D8Ce8992Df33D8b8CF4Aebabd5bD270",
+    undefined,
+    3,
+  ),
+  "BLOCKS[3]": reg(
+    "v3",
+    "0x99a9B7c1116f9ceEB1652de04d5969CcE509B069",
+    undefined,
+    374,
+  ),
+  "BLOCKS[4]": reg(
+    "v3",
+    "0xAB0000000000aa06f89B268D604a9c1C41524Ac6",
+    "Art Blocks Curated",
+    494,
+  ),
   "BLOCKS[5]": reg(
     "v3Flex",
     "0xAB00000000002ADE39f58F9D8278a31574fFBe77",
     "Art Blocks Curated",
     505,
   ),
-  EXPLORE: reg("v3", "0x942BC2d3e7a589FE5bd4A5C6eF9727DFd82F5C8a", "Art Blocks Explorations"),
+  EXPLORE: reg(
+    "v3",
+    "0x942BC2d3e7a589FE5bd4A5C6eF9727DFd82F5C8a",
+    "Art Blocks Explorations",
+  ),
   "EXPLORE[2]": reg(
     "v3Flex",
     "0xAbaBabABAb20053426aD1C782de9ea8444358070",
     "Art Blocks Explorations",
     3,
   ),
-  ABXPACE: reg("v2", "0x64780CE53f6e966E18a22Af13a2F97369580Ec11", "Art Blocks × Pace"),
-  "ABXPACE[2]": reg("v3", "0xEa698596b6009A622C3eD00dD5a8b5d1CAE4fC36", "Art Blocks × Pace", 5),
-  ABXBMG: reg("v3", "0x145789247973C5D612bF121e9E4Eef84b63Eb707", "Art Blocks × Bright Moments"),
+  ABXPACE: reg(
+    "v2",
+    "0x64780CE53f6e966E18a22Af13a2F97369580Ec11",
+    "Art Blocks × Pace",
+  ),
+  "ABXPACE[2]": reg(
+    "v3",
+    "0xEa698596b6009A622C3eD00dD5a8b5d1CAE4fC36",
+    "Art Blocks × Pace",
+    5,
+  ),
+  ABXBMG: reg(
+    "v3",
+    "0x145789247973C5D612bF121e9E4Eef84b63Eb707",
+    "Art Blocks × Bright Moments",
+  ),
   "ABSTUDIO[0]": reg("v3Flex", "0x0000000c687F0226Eaf0bdb39104fAD56738CDF2"),
   "ABSTUDIO[1]": reg("v3Flex", "0x0000000b0a4340083AFbA8b0B71CBcD80432Cf2c"),
   "ABSTUDIO[2]": reg("v3Flex", "0x0000000A77593CDa3f3434454AE534163Fe1A431"),
@@ -291,8 +345,18 @@ export const contractRegistry = {
   "ABSTUDIO[99]": reg("v3", "0x9F01D15cDE74BB479102e9b6fae1958A3C08b524"),
   "ABSTUDIO[101]": reg("v3", "0x16DA6C9f17b525613950BFBA89f7719DAD35607d"),
   "ABSTUDIO[102]": reg("v3Flex", "0x51144c0cb2b77dC4a2D6573211602eC27a343112"),
-  "ABSTUDIO[103]": reg("v3Flex", "0x0D08b807fec2E80dD40EDBC4137E4542dc9c45Bc", undefined, 2),
-  "ABSTUDIO[104]": reg("v3Flex", "0xcfa6A2d5bc2a77C0cDd3046E09Da21E45d1dF0F1", undefined, 1),
+  "ABSTUDIO[103]": reg(
+    "v3Flex",
+    "0x0D08b807fec2E80dD40EDBC4137E4542dc9c45Bc",
+    undefined,
+    2,
+  ),
+  "ABSTUDIO[104]": reg(
+    "v3Flex",
+    "0xcfa6A2d5bc2a77C0cDd3046E09Da21E45d1dF0F1",
+    undefined,
+    1,
+  ),
   "ABSTUDIO[105]": reg("v3Flex", "0xA144fe940DD7aA85Ff79c1C5E3ED35c163e313A8"),
   "ABSTUDIO[106]": reg("v3Flex", "0xa246Bf4293E6c293450428Bf804429e214a2aDeA"),
   "ABSTUDIO[107]": reg("v3", "0xcEb0C691553c416fe68BC740f769b12064b75e9A"),
@@ -308,55 +372,188 @@ export const contractRegistry = {
   "ABSTUDIO[118]": reg("v3Flex", "0x000000410DB924b69d726435e0f627bFA74c884a"),
   "ABSTUDIO[119]": reg("v3Flex", "0x000000E5a12bb65496eaC82af550898AE043aDA5"),
   "ABSTUDIO[120]": reg("v3Flex", "0x0000009236420bE804bd20f3BeD147421C0fDBD7"),
-  MOMENT: reg("bm", "0x0A1BBD57033F57E7B6743621b79fCB9Eb2CE3676", "Bright Moments"),
-  MOMENTFLEX: reg("v2Flex", "0x7c3Ea2b7B3beFA1115aB51c09F0C9f245C500B18", "Bright Moments"),
-  FINALE: reg("v3", "0x381233D5584fDb42e46b4D9ba91876479AAb7AcD", "Bright Moments"),
-  CITIZEN: reg("v2", "0xbDdE08BD57e5C9fD563eE7aC61618CB2ECdc0ce0", "Bright Moments"),
+  MOMENT: reg(
+    "bm",
+    "0x0A1BBD57033F57E7B6743621b79fCB9Eb2CE3676",
+    "Bright Moments",
+  ),
+  MOMENTFLEX: reg(
+    "v2Flex",
+    "0x7c3Ea2b7B3beFA1115aB51c09F0C9f245C500B18",
+    "Bright Moments",
+  ),
+  FINALE: reg(
+    "v3",
+    "0x381233D5584fDb42e46b4D9ba91876479AAb7AcD",
+    "Bright Moments",
+  ),
+  CITIZEN: reg(
+    "v2",
+    "0xbDdE08BD57e5C9fD563eE7aC61618CB2ECdc0ce0",
+    "Bright Moments",
+  ),
   PLOTS: reg("v2", "0xa319C382a702682129fcbF55d514E61a16f97f9c", "Plottables"),
-  "PLOTS[2]": reg("v3", "0xAc521EA7A83a3Bc3f9f1e09F8300a6301743fB1f", "Plottables"),
-  PLOTSFLEX: reg("v2Flex", "0x18dE6097cE5B5B2724C9Cae6Ac519917f3F178c0", "Plottables"),
-  STBYS: reg("v3Flex", "0xe034bb2b1B9471e11cf1a0a9199a156fb227aa5D", "Sotheby's"),
+  "PLOTS[2]": reg(
+    "v3",
+    "0xAc521EA7A83a3Bc3f9f1e09F8300a6301743fB1f",
+    "Plottables",
+  ),
+  PLOTSFLEX: reg(
+    "v2Flex",
+    "0x18dE6097cE5B5B2724C9Cae6Ac519917f3F178c0",
+    "Plottables",
+  ),
+  STBYS: reg(
+    "v3Flex",
+    "0xe034bb2b1B9471e11cf1a0a9199a156fb227aa5D",
+    "Sotheby's",
+  ),
   ATP: reg("v2", "0x4D928AB507Bf633DD8e68024A1fB4c99316bBdf3", "ATP"),
-  GRAILS: reg("v3Flex", "0xAf40b66072Fe00CAcF5A25Cd1b7F1688Cde20f2F", "GrailersDao", 1),
+  GRAILS: reg(
+    "v3Flex",
+    "0xAf40b66072Fe00CAcF5A25Cd1b7F1688Cde20f2F",
+    "GrailersDao",
+    1,
+  ),
   AOI: reg("v3Flex", "0x8cDBd7010Bd197848e95C1FD7F6E870AaC9b0d3C", "AOI"),
-  VCAG: reg("v2Flex", "0x32D4BE5eE74376e08038d652d4dc26E62C67F436", "Vertical Crypto Art"),
-  SDAOS: reg("v3Flex", "0x77D4b54e91822E9799AB0900876D6B1cdA752706", "SquiggleDAO"),
+  VCAG: reg(
+    "v2Flex",
+    "0x32D4BE5eE74376e08038d652d4dc26E62C67F436",
+    "Vertical Crypto Art",
+  ),
+  SDAOS: reg(
+    "v3Flex",
+    "0x77D4b54e91822E9799AB0900876D6B1cdA752706",
+    "SquiggleDAO",
+  ),
   MINTS: reg("v2", "0xEafE7b73A3cfA804b761debcF077D4574588dfe7", "Endaoment"),
-  FLUTTER: reg("v2", "0x13aAe6f9599880edbB7d144BB13F1212CeE99533", "Flamingo DAO"),
+  FLUTTER: reg(
+    "v2",
+    "0x13aAe6f9599880edbB7d144BB13F1212CeE99533",
+    "Flamingo DAO",
+  ),
   CDESK: reg("v2", "0x2b3c48Be4fB33B0724214aFF12b086B0214f8F15", "Coindesk"),
   ARTCODE: reg("v2", "0xd10e3DEe203579FcEE90eD7d0bDD8086F7E53beB", "ArtCode"),
   TBOA: reg("v2", "0x62e37f664b5945629B6549a87F8e10Ed0B6D923b", "TBOA"),
-  LOM: reg("v2", "0x010bE6545e14f1DC50256286d9920e833F809C6A", "Legends of Metaterra"),
-  TDG: reg("v3Flex", "0x96A83b48dE94E130Cf2AA81b28391c28EE33d253", "The Disruptive Gallery"),
+  LOM: reg(
+    "v2",
+    "0x010bE6545e14f1DC50256286d9920e833F809C6A",
+    "Legends of Metaterra",
+  ),
+  TDG: reg(
+    "v3Flex",
+    "0x96A83b48dE94E130Cf2AA81b28391c28EE33d253",
+    "The Disruptive Gallery",
+  ),
   VFA: reg("v3Flex", "0xEdd5c3D8e8fC1E88b93A98282b8ccfD953C483A4", "Vertu"),
-  UNITLDN: reg("v3Flex", "0x5D8EFdc20272CD3E24a27DfE7F25795a107c99a2", "Unit London", 1),
+  UNITLDN: reg(
+    "v3Flex",
+    "0x5D8EFdc20272CD3E24a27DfE7F25795a107c99a2",
+    "Unit London",
+    1,
+  ),
   TXC: reg("v2Flex", "0x1D0977e86c70EAbb5c8fD98DB1B08C6d60caa0C1", "Trame"),
-  HODLERS: reg("v3Flex", "0x9F79e46A309f804Aa4B7B53a1F72c69137427794", "Hodler's Collective", 1),
-  FAB: reg("v3", "0xC443588d22Fb0f8dAB928e52014CC23d2Df70743", "Foundation for Art and Blockchain"),
+  HODLERS: reg(
+    "v3Flex",
+    "0x9F79e46A309f804Aa4B7B53a1F72c69137427794",
+    "Hodler's Collective",
+    1,
+  ),
+  FAB: reg(
+    "v3",
+    "0xC443588d22Fb0f8dAB928e52014CC23d2Df70743",
+    "Foundation for Art and Blockchain",
+  ),
   TENDER: reg("v3", "0x6DdefE5DB20D79EC718A8960177bEB388f7EbB8d", "HEFT"),
-  "TENDER[2]": reg("v3Flex", "0x959d2F3cAF19d20BDBb4e0A4f21cA8A815EDDF65", "HEFT"),
-  PRFBLCKS: reg("v3Flex", "0x1353fd9d3dC70d1a18149C8FB2ADB4FB906DE4E8", "PROOF", 1),
-  "PRFBLCKS[2]": reg("v3Flex", "0x294fED5F1D3D30cfA6Fe86A937dC3141EEc8bC6d", "PROOF"),
-  TRAMEXCPG: reg("v3Flex", "0x000000412217F67742376769695498074f007b97", "TRAME"),
-  DE: reg("v3Flex", "0x5306e34B7437200E0189CbC5F80B0990E49DCBE7", "Davis Editions"),
+  "TENDER[2]": reg(
+    "v3Flex",
+    "0x959d2F3cAF19d20BDBb4e0A4f21cA8A815EDDF65",
+    "HEFT",
+  ),
+  PRFBLCKS: reg(
+    "v3Flex",
+    "0x1353fd9d3dC70d1a18149C8FB2ADB4FB906DE4E8",
+    "PROOF",
+    1,
+  ),
+  "PRFBLCKS[2]": reg(
+    "v3Flex",
+    "0x294fED5F1D3D30cfA6Fe86A937dC3141EEc8bC6d",
+    "PROOF",
+  ),
+  TRAMEXCPG: reg(
+    "v3Flex",
+    "0x000000412217F67742376769695498074f007b97",
+    "TRAME",
+  ),
+  DE: reg(
+    "v3Flex",
+    "0x5306e34B7437200E0189CbC5F80B0990E49DCBE7",
+    "Davis Editions",
+  ),
   NEWRAFAEL: reg("v2", "0x68C01Cb4733a82A58D5e7bB31BdDBFF26A3A35d5"),
   XCORE: reg("v3Flex", "0xC04E0000726ED7c5b9f0045Bc0c4806321BC6C65"),
-  WRLD: reg("v3Flex", "0x5fdf5E6CAf7b8b0F64c3612aFd85E9407A7e1389", "Artwrld", 1),
-  OONA: reg("v3Flex", "0x000000d1dc20aF3f7746dC61a4718eDCe700cED8", undefined, 2026),
+  WRLD: reg(
+    "v3Flex",
+    "0x5fdf5E6CAf7b8b0F64c3612aFd85E9407A7e1389",
+    "Artwrld",
+    1,
+  ),
+  OONA: reg(
+    "v3Flex",
+    "0x000000d1dc20aF3f7746dC61a4718eDCe700cED8",
+    undefined,
+    2026,
+  ),
   VERSE: reg("v2Flex", "0xBB5471c292065d3b01b2e81e299267221ae9a250", "Verse"),
   HVOID: reg("v3Flex", "0xF03511eC774289DA497CDb2070Df4c711580fF7A"),
-  GAZ: reg("v3Flex", "0xA86cD4EceBd96085fCe4697614d30600803455C4", "Gazelli Art House"),
+  GAZ: reg(
+    "v3Flex",
+    "0xA86cD4EceBd96085fCe4697614d30600803455C4",
+    "Gazelli Art House",
+  ),
   AXIOM: reg("v3", "0x9209070E1447018638e15b73Dbee46Bf085fcf5f", "Axiom", 35),
-  NGEN: reg("v3Flex", "0x440E1B5A98332BcA7564DbffA4146f976CE75397", "Noble Gallery"),
+  NGEN: reg(
+    "v3Flex",
+    "0x440E1B5A98332BcA7564DbffA4146f976CE75397",
+    "Noble Gallery",
+  ),
   MARILYN: reg("v2", "0xFF124D975c7792E706552b18ec9DA24781751CAb"),
-  DOODLE: reg("v2", "0x28f2D3805652FB5d359486dFfb7D08320D403240", "Doodle Labs"),
-  GLITCH: reg("v3Flex", "0xE18F2247FE4A69c0E2210331B0604F6D10FecE9E", "Glitch Gallery", 1),
-  "GLITCH[2]": reg("v3Flex", "0x0000000222D40f1aE80791fdC42fa6eb5dA6f80B", "Glitch Gallery", 2),
-  STITCH: reg("v3Flex", "0x00000000E75eadc620f4FCEfAb32F5173749C3a4", "Stitchables"),
-  SHISABE: reg("v3Flex", "0xc74eC888104842277Fa1b74e1C3D415eb673009F", "Shiseido", 1),
+  DOODLE: reg(
+    "v2",
+    "0x28f2D3805652FB5d359486dFfb7D08320D403240",
+    "Doodle Labs",
+  ),
+  GLITCH: reg(
+    "v3Flex",
+    "0xE18F2247FE4A69c0E2210331B0604F6D10FecE9E",
+    "Glitch Gallery",
+    1,
+  ),
+  "GLITCH[2]": reg(
+    "v3Flex",
+    "0x0000000222D40f1aE80791fdC42fa6eb5dA6f80B",
+    "Glitch Gallery",
+    2,
+  ),
+  STITCH: reg(
+    "v3Flex",
+    "0x00000000E75eadc620f4FCEfAb32F5173749C3a4",
+    "Stitchables",
+  ),
+  SHISABE: reg(
+    "v3Flex",
+    "0xc74eC888104842277Fa1b74e1C3D415eb673009F",
+    "Shiseido",
+    1,
+  ),
   RVNABE: reg("v3Flex", "0xd9b7eC74C06c558A59AfdE6a16E614950730F44d"),
   "IT[02]": reg("v2", "0x54a6356244059d5A50b97200a928f19a3682b669", "9dcc"),
-  NNUMBER: reg("v3Flex", "0xB8E8Bec0891A7519091E18590e0b60221853dd2B", "Numbers"),
+  NNUMBER: reg(
+    "v3Flex",
+    "0xB8E8Bec0891A7519091E18590e0b60221853dd2B",
+    "Numbers",
+  ),
   MAYA: reg("v3", "0x00002491B000Aa008756652C87cc92D87e896f0f", "Maya Spirits"),
   RASTER: reg("v3Flex", "0x0000002B11eec74c8Bc07f704Af67F53b3d910EF", "RASTER"),
 };
